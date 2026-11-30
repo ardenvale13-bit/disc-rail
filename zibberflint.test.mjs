@@ -64,7 +64,7 @@ test("pinned runtime patch and actual trigger behavior", async () => {
   const resolve = new AsyncFunction("config3", "msg", routing + "\nreturn conversationId;");
   assert.equal(await resolve({ accountId: "zibberflint" }, { chatType: "direct" }), zibbDmConversationId);
   assert.equal(await resolve({ accountId: "zibberflint" }, { chatType: "channel", chatId: "1484472784741728387" }), zibbPrivateChannelConversationId);
-  assert.equal(await resolve({ accountId: "zibberflint" }, { chatType: "channel", chatId: "1421576309582336090" }), zibbConversationId);
+  assert.equal(await resolve({ accountId: "zibberflint" }, { chatType: "channel", chatId: "1576959879359373332" }), zibbConversationId);
   const v1 = patched.replace("// Zibberflint triggers v2", "// Zibberflint triggers v1").replace(routing, `    const conversationId = config3.accountId === "zibberflint"
       ? "${zibbConversationId}"
       : await this.createConversationForAgent(config3.agentId, buildDiscordConversationSummary(msg));`);

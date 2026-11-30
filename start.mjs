@@ -42,7 +42,7 @@ const discordAllowedChannels = {
   // the bar - tech/help
   "1421557526821998734": "mention-only",
   // table talk
-  "1421576309582336090": "mention-only",
+  "1576959879359373332": "mention-only",
   // sip with frogs - intentionally open
   "1421970395669729351": "mention-only",
   // memory lane
@@ -142,7 +142,7 @@ const discordRoutes = {
     },
     ...[
       "1421557526821998734",
-      "1421576309582336090",
+      "1576959879359373332",
       "1421970395669729351",
       "1421969229430784121",
       "1563958992038793289",

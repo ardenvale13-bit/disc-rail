@@ -15,6 +15,10 @@ test("combined bot guard restricts Lincoln to approved channels and explicit tri
   const patched = patchLincolnBotAccess(existing);
   const cached = patched.replaceAll(String.raw`/\b(?:lincoln|linc)\b/i`, String.raw`/\blincoln\b/i`);
   assert.equal(patchLincolnBotAccess(patchDiscordKeywords(cached)), patched);
+  const oldTableTalk = patched.replaceAll("1576959879359373332", "1421576309582336090");
+  assert.equal(patchLincolnBotAccess(oldTableTalk), patched);
+  assert.ok(lincolnBotChannels.includes("1576959879359373332"));
+  assert.ok(!lincolnBotChannels.includes("1421576309582336090"));
   assert.equal(patchLincolnBotAccess(patched), patched);
   assert.equal(patchDiscordKeywords(patchCorvinictus(patchZibberflintBotAccess(patchZibberflint(patched)))), patched);
   assert.throws(() => patchLincolnBotAccess("changed runtime"));

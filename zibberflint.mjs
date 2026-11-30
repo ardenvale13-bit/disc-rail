@@ -3,7 +3,7 @@ export const zibbAgentId = "agent-59a098ee-3d30-4e9f-b811-fc3ddd98b7aa";
 export const zibbConversationId = "conv-50e495b0-61bc-4ead-b2af-5b34047ac031";
 export const zibbPrivateChannelConversationId = "conv-1c5ce938-d755-44f5-9d39-81b1d106f3c4";
 export const zibbDmConversationId = "conv-3da5d408-013b-48e6-b2ac-1b022e8f4170";
-export const zibbChannels = ["1421576309582336090", "1421970395669729351", "1477335744073961563", "1484472784741728387"];
+export const zibbChannels = ["1576959879359373332", "1421970395669729351", "1477335744073961563", "1484472784741728387"];
 
 export function addZibberflint(accounts, routes, token) {
   if (!token) return;
