@@ -66,6 +66,12 @@ test("combined runtime triggers, routing, and repeat startup", async () => {
   assert.equal(await check("purple", { accountId: "zibberflint" }), undefined);
   const lincoln = "f208d146-6eca-4c59-8221-7bff2cd288a4";
   assert.equal(await check("hello LINCOLN!", { accountId: lincoln, bot: false }), true);
+  for (const name of ["linc", "LINC", "hey Linc!", "Linc’s"]) {
+    assert.equal(await check(name, { accountId: lincoln, bot: false }), true);
+  }
+  for (const name of ["lincs", "blinc", "Lincolnshire"]) {
+    assert.equal(await check(name, { accountId: lincoln, bot: false }), false);
+  }
   assert.equal(await check("Lincolnshire", { accountId: lincoln, bot: false }), false);
   assert.equal(await check("lincoln", { accountId: lincoln }), undefined);
   assert.equal(await check("lincoln", { accountId: lincoln, id: "old-bot" }), true);

@@ -1,5 +1,6 @@
 // Apply after the existing account patches so cached and fresh bundles agree.
 export function patchDiscordKeywords(source) {
+  source = source.replaceAll(String.raw`/\blincoln\b/i`, String.raw`/\b(?:lincoln|linc)\b/i`);
   const marker = "// Discord keyword triggers v1";
   if (source.includes(marker)) return source;
   const needle = '        let wasMentioned = chatType === "channel" && hasBotMention(message);';
@@ -12,7 +13,7 @@ export function patchDiscordKeywords(source) {
             : config3.accountId === "corvinictus"
               ? /\\b(?:corvi|corvinictus|grudge|purple|glow|sporchlet|sporchlets)\\b/i
               : config3.accountId === (process.env.DISCORD_ACCOUNT_ID || "f208d146-6eca-4c59-8221-7bff2cd288a4")
-                ? /\\blincoln\\b/i : null;
+                ? /\\b(?:lincoln|linc)\\b/i : null;
           if (keywordPattern && keywordPattern.test(content)) wasMentioned = true;
         }`);
 }

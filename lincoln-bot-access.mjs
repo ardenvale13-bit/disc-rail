@@ -6,6 +6,7 @@ export const lincolnBotChannels = [
 
 // Apply after Zibb/Corvi patches; also upgrades previously patched bundles.
 export function patchLincolnBotAccess(source) {
+  source = source.replaceAll(String.raw`/\blincoln\b/i`, String.raw`/\b(?:lincoln|linc)\b/i`);
   const marker = "/* Lincoln scoped bot triggers v1 */";
   if (source.includes(marker)) return source;
   const needle = 'if (message.author.bot && (/* Zibberflint all-bot access v2 */';
@@ -15,6 +16,6 @@ export function patchLincolnBotAccess(source) {
   return source.replace(needle, `if (message.author.bot && (${marker}
           config3.accountId === (process.env.DISCORD_ACCOUNT_ID || "f208d146-6eca-4c59-8221-7bff2cd288a4")
           ? !(message.guildId && ${JSON.stringify(lincolnBotChannels)}.includes(message.channelId)
-            && (hasBotMention(message) || /\\blincoln\\b/i.test(message.content ?? "")))
+            && (hasBotMention(message) || /\\b(?:lincoln|linc)\\b/i.test(message.content ?? "")))
           : /* Zibberflint all-bot access v2 */`);
 }

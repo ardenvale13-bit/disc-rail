@@ -12,10 +12,8 @@ const home = homedir();
 const lettaDir = join(home, ".letta");
 const channelsDir = join(lettaDir, "channels");
 const discordDir = join(channelsDir, "discord");
-const telegramDir = join(channelsDir, "telegram");
 
 mkdirSync(discordDir, { recursive: true });
-mkdirSync(telegramDir, { recursive: true });
 
 try {
   prepareRuntime({ projectDir: process.cwd(), lettaDir });
@@ -170,71 +168,6 @@ addZibberflint(discordAccounts, discordRoutes, process.env.ZIBB_DISCORD_BOT_TOKE
 addCorvinictus(discordAccounts, discordRoutes, process.env.CORVI_DISCORD_BOT_TOKEN);
 writeFileSync(join(discordDir, "accounts.json"), JSON.stringify(discordAccounts, null, 2));
 writeFileSync(join(discordDir, "routing.yaml"), JSON.stringify(discordRoutes, null, 2));
-
-// Telegram: if TELEGRAM_BOT_TOKEN is present, write reproducible config.
-// If it is absent, leave existing Telegram files alone so pairing/routing survives manual setup.
-const telegramToken = process.env.TELEGRAM_BOT_TOKEN;
-const telegramAccountId = process.env.TELEGRAM_ACCOUNT_ID || "05e24ae1-f5c1-4e96-8954-7acb54e47313";
-const telegramChatId = process.env.TELEGRAM_CHAT_ID || "8427757109";
-const telegramConversationId = process.env.TELEGRAM_CONVERSATION_ID || "conv-f539b9f8-a3ef-4e00-ade2-3085f1083174";
-
-if (telegramToken) {
-  const telegramAccounts = {
-    accounts: [
-      {
-        channel: "telegram",
-        accountId: telegramAccountId,
-        displayName: "@Lincoln_vale_bot",
-        enabled: true,
-        token: telegramToken,
-        dmPolicy: "pairing",
-        allowedUsers: [],
-        binding: {
-          agentId: null,
-          conversationId: null
-        },
-        createdAt: "2026-06-04T21:58:46.370Z",
-        updatedAt: now(),
-        group_mode: "open",
-        inbound_debounce_ms: 0,
-        transcribe_voice: false
-      }
-    ]
-  };
-  writeFileSync(join(telegramDir, "accounts.json"), JSON.stringify(telegramAccounts, null, 2));
-
-  const telegramPairing = {
-    pending: [],
-    approved: [
-      {
-        accountId: telegramAccountId,
-        senderId: telegramChatId,
-        senderName: "Arden Vale",
-        approvedAt: now()
-      }
-    ]
-  };
-  writeFileSync(join(telegramDir, "pairing.yaml"), JSON.stringify(telegramPairing, null, 2));
-
-  const telegramRouting = {
-    routes: [
-      {
-        accountId: telegramAccountId,
-        chatId: telegramChatId,
-        chatType: "direct",
-        threadId: null,
-        agentId,
-        conversationId: telegramConversationId,
-        enabled: true,
-        createdAt: "2026-06-04T22:07:47.996Z",
-        updatedAt: now()
-      }
-    ]
-  };
-  writeFileSync(join(telegramDir, "routing.yaml"), JSON.stringify(telegramRouting, null, 2));
-} else if (!existsSync(join(telegramDir, "accounts.json"))) {
-  console.warn("[lincoln] TELEGRAM_BOT_TOKEN not set and no Telegram accounts.json exists; Telegram will not start until configured.");
-}
 
 function patchWindowsCwdGuard() {
   const lettaJs = join(process.cwd(), "node_modules", "@letta-ai", "letta-code", "letta.js");
@@ -433,9 +366,7 @@ const childEnv = {
   LETTA_DISCORD_REPLY_TO_BOT_IDS: process.env.LETTA_DISCORD_REPLY_TO_BOT_IDS || defaultBotAllowlist
 };
 
-const channels = telegramToken || existsSync(join(telegramDir, "accounts.json"))
-  ? "discord,telegram"
-  : "discord";
+const channels = "discord";
 
 console.log(`[lincoln] Config written. Starting letta server for channels: ${channels}`);
 

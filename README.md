@@ -8,7 +8,7 @@ In each bot's allowed server channels, whole words match case-insensitively:
 
 - Zibb: `zibb`, `zibberflint`, `sock`, `socks`, `sporchlet`, `sporchlets`.
 - Corvi: `corvi`, `corvinictus`, `grudge`, `purple`, `glow`, `sporchlet`, `sporchlets`.
-- Lincoln: `lincoln` also triggers him in mention-only channels.
+- Lincoln: `lincoln` and `linc` also trigger him in all his allowed server channels.
 
 `sporchlet` and `sporchlets` can summon both Zibb and Corvi. Existing tags,
 replies, channel permissions, DM routing, and bot-author policies still apply.
@@ -67,6 +67,11 @@ Set these in your Railway service settings:
 | Variable | Value |
 |----------|-------|
 | `LETTA_API_KEY` | Your Letta API key (from app.letta.com → settings) |
+
+## Discord-only deployment
+
+Telegram is removed from startup. Saved Telegram accounts and environment
+variables cannot enable it; the service always requests only Discord.
 
 ## Railway Volume
 

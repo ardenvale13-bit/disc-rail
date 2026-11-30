@@ -13,6 +13,8 @@ test("combined bot guard restricts Lincoln to approved channels and explicit tri
   const fixture = guard + '\n        const wasMentioned = chatType === "channel" && hasBotMention(message);\n    const conversationId = await this.createConversationForAgent(config3.agentId, buildDiscordConversationSummary(msg));';
   const existing = patchDiscordKeywords(patchCorvinictus(patchZibberflintBotAccess(patchZibberflint(fixture))));
   const patched = patchLincolnBotAccess(existing);
+  const cached = patched.replaceAll(String.raw`/\b(?:lincoln|linc)\b/i`, String.raw`/\blincoln\b/i`);
+  assert.equal(patchLincolnBotAccess(patchDiscordKeywords(cached)), patched);
   assert.equal(patchLincolnBotAccess(patched), patched);
   assert.equal(patchDiscordKeywords(patchCorvinictus(patchZibberflintBotAccess(patchZibberflint(patched)))), patched);
   assert.throws(() => patchLincolnBotAccess("changed runtime"));
@@ -25,9 +27,9 @@ test("combined bot guard restricts Lincoln to approved channels and explicit tri
   { env: { DISCORD_ACCOUNT_ID: "lincoln", LETTA_DISCORD_REPLY_TO_BOT_IDS: "other" } },
   { log() {} }, () => options.mention ?? false);
   for (const channel of lincolnBotChannels) {
-    for (const name of ["Lincoln", "LINCOLN", "Lincoln's", "Lincoln’s", "@lincoln"]) assert.equal(check(name, { channel }), true);
+    for (const name of ["Lincoln", "LINCOLN", "Lincoln's", "Lincoln’s", "@lincoln", "linc", "LINC", "Linc's"]) assert.equal(check(name, { channel }), true);
     assert.equal(check("hello", { channel, mention: true }), true);
-    for (const name of ["hello", "Lincolnshire", "abrahamlincoln"]) assert.equal(check(name, { channel }), undefined);
+    for (const name of ["hello", "Lincolnshire", "abrahamlincoln", "lincolnshire", "lincs", "blinc"]) assert.equal(check(name, { channel }), undefined);
     assert.equal(check("Lincoln", { channel, self: true }), undefined);
     assert.equal(check("Lincoln", { channel, dm: true }), undefined);
   }
@@ -39,4 +41,27 @@ test("combined bot guard restricts Lincoln to approved channels and explicit tri
     assert.equal(check("hello", { account }), true);
     assert.equal(check("Lincoln", { account, dm: true }), undefined);
   }
+});
+
+test("Lincoln keyword aliases work in every configured server channel", () => {
+  const start = readFileSync(new URL("./start.mjs", import.meta.url), "utf8");
+  const channelConfig = start.match(/const discordAllowedChannels = (\{[\s\S]*?\n\});/)[1];
+  const channels = new Function("return " + channelConfig)();
+  const fixture = '        let wasMentioned = chatType === "channel" && hasBotMention(message);';
+  const patched = patchDiscordKeywords(fixture);
+  const run = new Function("content", "config3", "chatType", "hasBotMention", "message", "process", patched + "\nreturn wasMentioned;");
+  for (const channelId of Object.keys(channels)) {
+    for (const content of ["Linc", "hey linc!", "LINCOLN", "Linc's"]) {
+      assert.equal(run(content, { accountId: "lincoln" }, "channel", () => false, { channelId }, { env: { DISCORD_ACCOUNT_ID: "lincoln" } }), true);
+    }
+    for (const content of ["blinc", "lincs", "Lincolnshire"]) {
+      assert.equal(run(content, { accountId: "lincoln" }, "channel", () => false, { channelId }, { env: { DISCORD_ACCOUNT_ID: "lincoln" } }), false);
+    }
+  }
+});
+
+test("deployment starts only Discord regardless of saved Telegram settings", () => {
+  const start = readFileSync(new URL("./start.mjs", import.meta.url), "utf8");
+  assert.match(start, /const channels = "discord";/);
+  assert.doesNotMatch(start, /telegram/i);
 });
