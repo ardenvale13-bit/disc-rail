@@ -15,14 +15,14 @@ const discordDir = join(channelsDir, "discord");
 
 mkdirSync(discordDir, { recursive: true });
 
-const agentId = process.env.LETTA_AGENT_ID || "agent-036c41a5-b0cd-4e04-92fc-8a6f55e3c0b1";
-let memoryDir;
 try {
-  memoryDir = prepareRuntime({ projectDir: process.cwd(), lettaDir, agentId });
+  prepareRuntime({ projectDir: process.cwd(), lettaDir });
 } catch (error) {
   console.error(`[lincoln] Runtime preparation failed: ${error instanceof Error ? error.message : error}`);
   process.exit(1);
 }
+
+const agentId = process.env.LETTA_AGENT_ID || "agent-036c41a5-b0cd-4e04-92fc-8a6f55e3c0b1";
 
 const discordToken = process.env.DISCORD_BOT_TOKEN;
 if (!discordToken) {
@@ -363,7 +363,6 @@ const defaultBotAllowlist = [
 
 const childEnv = {
   ...process.env,
-  MEMORY_DIR: memoryDir,
   LETTA_DISCORD_REPLY_TO_BOT_IDS: process.env.LETTA_DISCORD_REPLY_TO_BOT_IDS || defaultBotAllowlist
 };
 
